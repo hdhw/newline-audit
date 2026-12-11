@@ -1,0 +1,9 @@
+[package]
+name = "newline-audit"
+version = "1.0.0"
+edition = "2021"
+description = "A tiny read-only line-ending inspector for named files"
+license = "MIT"
+repository = "https://github.com/hdhw/newline-audit"
+
+[dependencies]
