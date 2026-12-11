@@ -23,6 +23,34 @@ impl Stats {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Style {
+    #[default]
+    Any,
+    Lf,
+    Crlf,
+}
+
+pub fn findings(stats: &Stats, required: Style) -> Vec<&'static str> {
+    let mut issues = Vec::new();
+    if stats.mixed() {
+        issues.push("mixed-endings");
+    }
+    if stats.bare_cr > 0 {
+        issues.push("bare-cr");
+    }
+    if stats.missing_final_newline {
+        issues.push("missing-final-newline");
+    }
+    if required == Style::Lf && stats.crlf > 0 {
+        issues.push("unexpected-crlf");
+    }
+    if required == Style::Crlf && stats.lf > 0 {
+        issues.push("unexpected-lf");
+    }
+    issues
+}
+
 /// Inspect a byte stream using bounded memory. CRLF is one ending, even across reads.
 pub fn inspect(mut reader: impl Read) -> io::Result<Stats> {
     let mut stats = Stats::default();
