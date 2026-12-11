@@ -159,3 +159,22 @@ fn main() -> ExitCode {
     }
     ExitCode::from(status)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn json_escapes_paths_and_control_characters() {
+        assert_eq!(quote("a\n\r\t\"\\\0"), "\"a\\n\\r\\t\\\"\\\\\\u0000\"");
+        assert_eq!(quote("café"), "\"café\"");
+    }
+
+    #[test]
+    fn option_values_and_separator_are_not_reinterpreted_as_help() {
+        assert!(parse_args(["--require", "--help"].into_iter().map(OsString::from)).is_err());
+        let options = parse_args(["--", "--help"].into_iter().map(OsString::from)).unwrap();
+        assert!(!options.help);
+        assert_eq!(options.paths, vec![OsString::from("--help")]);
+    }
+}
